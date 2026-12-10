@@ -4,6 +4,25 @@
 
 格式基于 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [语义化版本](https://semver.org/lang/zh-CN/)。
 
+## [2.0.0] - 2026-12-11
+
+### Added
+
+- 新增 v2「学习青蛙」桌面宠物（`frog-buddy/`）：Electron + 原生 HTML/CSS/JS，旅行青蛙风格，零前端框架、零 CDN、无外部图片。
+- 桌面常驻窗口：透明无边框、永远置顶、可拖动、体积小巧；展开卡片以青蛙中心 X 为锚点，避免横向跳动。
+- 点按青蛙展开/收起卡片，卡片显示在青蛙上方并带指向尖角；📅 倒计时可修改目标日期（支持跨年），📋 今日任务逐条打卡。
+- 6 类表情状态动画（idle / happy / cheer / lazy / encourage / thinking）与 16 条随机鼓励语、爱心/撒花等特效。
+- 今日任务逐个打卡、精确撤销、今日全完成后「🎁 预放明日任务」（最多 2 条，仅一次）；今日无任务时提供手动打卡下拉框。
+- 「🖐 摸摸头」随机动作、30 分钟未打卡的偷懒提醒（带冷却）、系统托盘菜单（显示隐藏/置顶/重置今日/退出）。
+- 内置任务 `frog-buddy/data/tasks.json`（与 v1 相同的 54 条计划），数据保存于 `localStorage` 键 `frogBuddy_v1`，与 v1 记录相互独立。
+- 零依赖工具脚本：`tools/gen_icon.py` 生成五尺寸 `frog.ico`，`tools/gen_shortcut.py` 手写一个带图标的桌面快捷方式。
+- v2 文档：项目 README、介绍（`docs/FROG-INTRODUCTION.md`）、使用文档（`docs/FROG-USAGE.md`）与 3 张效果截图（05/06/07）。
+- 根 README 升级为 v1 / v2 双版本门面。
+
+### Changed
+
+- 更新根 README 与文档索引，分区介绍网页版与桌面宠物版；明确两版数据键名与独立关系。
+
 ## [1.0.0] - 2026-12-11
 
 ### Added

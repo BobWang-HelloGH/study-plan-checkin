@@ -1,0 +1,15 @@
+{
+  "name": "frog-study-buddy",
+  "version": "1.0.0",
+  "description": "桌面青蛙学习宠物 —— 考研冲刺伙伴（旅行青蛙风格）",
+  "main": "main.js",
+  "author": "Kou",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "28.3.3"
+  }
+}

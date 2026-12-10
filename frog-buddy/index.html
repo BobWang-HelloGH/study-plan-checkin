@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>学习青蛙</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- 顶部细条：原生拖拽区（CSS -webkit-app-region: drag） -->
+  <div id="drag-strip" class="drag-strip" title="拖动青蛙"></div>
+
+  <!-- 气泡：青蛙的台词 / 鼓励语 -->
+  <div id="speech" class="speech hidden">
+    <span id="speech-text"></span>
+  </div>
+
+  <!-- 青蛙本体：纯内联 SVG，状态通过 class 切换 -->
+  <div id="frog-area" class="frog-area state-idle" title="点我看倒计时，拖动我换位置">
+    <svg id="frog-svg" viewBox="0 0 240 240" xmlns="http://www.w3.org/2000/svg" aria-label="学习青蛙">
+      <defs>
+        <radialGradient id="bodyGrad" cx="38%" cy="26%" r="78%">
+          <stop offset="0%" stop-color="#e4f7b5" />
+          <stop offset="55%" stop-color="#a9dc72" />
+          <stop offset="100%" stop-color="#79b84e" />
+        </radialGradient>
+        <radialGradient id="bellyGrad" cx="50%" cy="35%" r="70%">
+          <stop offset="0%" stop-color="#fbffdf" />
+          <stop offset="100%" stop-color="#dcf0ae" />
+        </radialGradient>
+        <linearGradient id="hatGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f6d98a" />
+          <stop offset="100%" stop-color="#d9ab54" />
+        </linearGradient>
+      </defs>
+
+      <!-- 后腿 -->
+      <ellipse class="leg" cx="66" cy="205" rx="33" ry="17" fill="#8cc45c" />
+      <ellipse class="leg" cx="174" cy="205" rx="33" ry="17" fill="#8cc45c" />
+      <ellipse class="leg-toe" cx="52" cy="210" rx="12" ry="7" fill="#a9dc72" />
+      <ellipse class="leg-toe" cx="188" cy="210" rx="12" ry="7" fill="#a9dc72" />
+
+      <!-- 手臂（挥手动画作用对象） -->
+      <g class="arm arm-l">
+        <path d="M56 150 Q28 156 32 178" fill="none" stroke="#8cc45c" stroke-width="17" stroke-linecap="round" />
+      </g>
+      <g class="arm arm-r">
+        <path d="M184 150 Q212 156 208 178" fill="none" stroke="#8cc45c" stroke-width="17" stroke-linecap="round" />
+      </g>
+
+      <!-- 身体 -->
+      <ellipse class="frog-body" cx="120" cy="150" rx="76" ry="71" fill="url(#bodyGrad)" />
+      <ellipse class="frog-belly" cx="120" cy="170" rx="50" ry="40" fill="url(#bellyGrad)" />
+
+      <!-- 眼睛鼓包 -->
+      <circle cx="85" cy="87" r="30" fill="#a9dc72" />
+      <circle cx="155" cy="87" r="30" fill="#a9dc72" />
+
+      <!-- 眼睛组：眨眼 / 眯眼笑 / 半闭眼都靠 CSS 缩放这一组 -->
+      <g class="eyes">
+        <ellipse cx="85" cy="87" rx="19" ry="20" fill="#fffdf6" />
+        <ellipse cx="155" cy="87" rx="19" ry="20" fill="#fffdf6" />
+        <circle class="pupil" cx="89" cy="89" r="8.5" fill="#38452f" />
+        <circle class="pupil" cx="159" cy="89" r="8.5" fill="#38452f" />
+        <circle cx="92" cy="85" r="3" fill="#ffffff" />
+        <circle cx="162" cy="85" r="3" fill="#ffffff" />
+      </g>
+
+      <!-- 腮红 -->
+      <ellipse class="blush" cx="70" cy="140" rx="13" ry="8" fill="#f49a9a" opacity="0.55" />
+      <ellipse class="blush" cx="170" cy="140" rx="13" ry="8" fill="#f49a9a" opacity="0.55" />
+
+      <!-- 嘴巴：不同状态切换显示 -->
+      <path class="mouth mouth-smile" d="M101 143 Q120 160 139 143" fill="none" stroke="#4b6b3a" stroke-width="3.5" stroke-linecap="round" />
+      <path class="mouth mouth-open" d="M99 142 Q120 181 141 142 Z" fill="#7d4a4a" stroke="#4b6b3a" stroke-width="3" />
+      <path class="mouth mouth-yawn" d="M108 146 Q120 178 132 146 Z" fill="#8a5555" stroke="#4b6b3a" stroke-width="2.5" />
+      <path class="mouth mouth-flat" d="M109 151 L131 151" fill="none" stroke="#4b6b3a" stroke-width="3.5" stroke-linecap="round" />
+
+      <!-- 思考时托腮的小手 -->
+      <ellipse class="thinking-hand" cx="168" cy="146" rx="15" ry="11" fill="#b6e084" stroke="#8cc45c" stroke-width="2" />
+
+      <!-- 旅行青蛙风格的小草帽 -->
+      <g class="hat">
+        <ellipse cx="120" cy="58" rx="47" ry="11" fill="url(#hatGrad)" />
+        <path d="M84 57 Q90 26 120 25 Q150 26 156 57 Z" fill="url(#hatGrad)" />
+        <path d="M88 50 Q120 42 152 50" fill="none" stroke="#b98f42" stroke-width="4" stroke-linecap="round" />
+      </g>
+    </svg>
+
+    <!-- 特效层：爱心 / Zzz / 问号 / 彩带，均由 CSS keyframes 驱动 -->
+    <div class="fx-layer" aria-hidden="true">
+      <span class="fx-heart fx-heart-1">♥</span>
+      <span class="fx-heart fx-heart-2">♥</span>
+      <span class="fx-heart fx-heart-3">♥</span>
+      <span class="fx-zzz fx-zzz-1">z</span>
+      <span class="fx-zzz fx-zzz-2">z</span>
+      <span class="fx-zzz fx-zzz-3">Z</span>
+      <span class="fx-question">?</span>
+      <span class="fx-confetti"></span><span class="fx-confetti"></span>
+      <span class="fx-confetti"></span><span class="fx-confetti"></span>
+      <span class="fx-confetti"></span><span class="fx-confetti"></span>
+      <span class="fx-confetti"></span><span class="fx-confetti"></span>
+      <span class="fx-confetti"></span><span class="fx-confetti"></span>
+      <span class="fx-confetti"></span><span class="fx-confetti"></span>
+      <span class="fx-confetti"></span><span class="fx-confetti"></span>
+    </div>
+  </div>
+
+  <!-- 展开后的卡片：两个标签页 + 内容 -->
+  <div id="bubble" class="bubble hidden">
+    <div class="tabs">
+      <button class="tab active" data-tab="countdown" type="button">📅 倒计时</button>
+      <button class="tab" data-tab="tasks" type="button">📋 今日任务</button>
+      <button id="pat-btn" class="tab tab-pat" type="button">🖐 摸摸头</button>
+    </div>
+
+    <!-- 倒计时面板：只显示剩余天数，不显示今天日期 -->
+    <section id="panel-countdown" class="panel active">
+      <div id="countdown-text" class="countdown-text">距离目标还有 -- 天</div>
+      <div class="target-row">
+        <label for="target-input">目标日期</label>
+        <input id="target-input" type="date" />
+        <button id="target-save" class="btn primary small" type="button">保存</button>
+      </div>
+      <p class="hint">小提示：点青蛙可以收起这张卡片；拖动青蛙换个位置。目标日期随时可改。</p>
+    </section>
+
+    <!-- 任务面板：动态渲染 -->
+    <section id="panel-tasks" class="panel">
+      <div id="task-content" class="task-content"></div>
+    </section>
+  </div>
+
+  <!-- 卡片下方的尖角，独立于 bubble 以免被 overflow 裁切，指向下方青蛙 -->
+  <div class="bubble-tail" aria-hidden="true"></div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
