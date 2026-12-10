@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>考研冲刺 · 八天计划打卡倒计时</title>
+<style>
+  /* ============ 基础变量与重置 ============ */
+  :root {
+    --indigo: #4f46e5;
+    --indigo-deep: #3730a3;
+    --indigo-soft: #818cf8;
+    --coral: #ff6b5b;
+    --coral-soft: #ff8a73;
+    --gold: #ffc94a;
+    --ink: #1f2540;
+    --muted: #6b7280;
+    --line: #e8eaf2;
+    --card: #ffffff;
+    --shadow: 0 18px 42px rgba(79, 70, 229, 0.12);
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    color: var(--ink);
+    background: linear-gradient(135deg, #eef1ff 0%, #fdf3ef 52%, #eaf4ff 100%);
+    overflow-x: hidden;
+    position: relative;
+  }
+  /* 背景柔和光斑 */
+  body::before, body::after {
+    content: "";
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(2px);
+    z-index: 0;
+    pointer-events: none;
+  }
+  body::before {
+    width: 340px; height: 340px;
+    top: -120px; right: -90px;
+    background: radial-gradient(circle, rgba(129,140,248,.28), rgba(129,140,248,0) 70%);
+    animation: floatA 12s ease-in-out infinite alternate;
+  }
+  body::after {
+    width: 300px; height: 300px;
+    bottom: -110px; left: -80px;
+    background: radial-gradient(circle, rgba(255,107,91,.20), rgba(255,107,91,0) 70%);
+    animation: floatB 14s ease-in-out infinite alternate;
+  }
+  @keyframes floatA { from { transform: translate(0,0); } to { transform: translate(-30px,26px); } }
+  @keyframes floatB { from { transform: translate(0,0); } to { transform: translate(28px,-24px); } }
+
+  .wrap { max-width: 780px; margin: 0 auto; padding: 30px 18px 64px; position: relative; z-index: 1; }
+
+  /* ============ 顶部倒计时 ============ */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 28px;
+    padding: 30px 32px 26px;
+    background: linear-gradient(135deg, #4f46e5 0%, #6366f1 52%, #8b7cf6 100%);
+    color: #fff;
+    box-shadow: 0 22px 48px rgba(79, 70, 229, .28);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    width: 220px; height: 220px;
+    right: -60px; top: -80px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255,255,255,.20), rgba(255,255,255,0) 70%);
+  }
+  .hero-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .hero-kicker { font-size: 13px; letter-spacing: 2px; opacity: .82; font-weight: 600; }
+  .today-date { font-size: 13px; background: rgba(255,255,255,.16); padding: 7px 13px; border-radius: 99px; }
+  .countdown-row { display: flex; align-items: baseline; gap: 10px; margin: 18px 0 6px; }
+  .countdown-num {
+    font-size: clamp(48px, 11vw, 76px);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -2px;
+    text-shadow: 0 6px 18px rgba(0,0,0,.12);
+  }
+  .countdown-num.small { font-size: clamp(28px, 7vw, 44px); letter-spacing: 0; }
+  .countdown-unit { font-size: 20px; font-weight: 700; opacity: .9; }
+  .countdown-label { font-size: 14px; opacity: .9; margin-bottom: 22px; }
+  .progress-head { display: flex; justify-content: space-between; font-size: 13px; opacity: .92; margin-bottom: 8px; }
+  .progress-track { height: 10px; border-radius: 99px; background: rgba(255,255,255,.26); overflow: hidden; }
+  .progress-fill {
+    height: 100%; width: 0;
+    border-radius: 99px;
+    background: linear-gradient(90deg, var(--gold), var(--coral));
+    transition: width .55s cubic-bezier(.2,.8,.2,1);
+    box-shadow: 0 0 12px rgba(255,201,74,.6);
+  }
+
+  /* ============ 通用卡片 ============ */
+  .card {
+    background: rgba(255,255,255,.94);
+    border: 1px solid rgba(255,255,255,.9);
+    border-radius: 24px;
+    box-shadow: var(--shadow);
+    backdrop-filter: blur(10px);
+  }
+  .toolbar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin: 20px 2px 14px; flex-wrap: wrap; }
+  .toolbar-title { font-size: 16px; font-weight: 700; color: var(--indigo-deep); }
+  .toolbar-sub { font-size: 12px; color: var(--muted); margin-top: 3px; }
+
+  /* ============ 按钮 ============ */
+  button { font-family: inherit; cursor: pointer; border: none; transition: transform .18s ease, box-shadow .18s ease, background .18s ease, opacity .18s ease; }
+  button:hover:not(:disabled) { transform: translateY(-2px); }
+  button:active:not(:disabled) { transform: translateY(0) scale(.97); }
+  button:disabled { cursor: not-allowed; opacity: .55; }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    padding: 11px 18px; border-radius: 14px; font-size: 14px; font-weight: 700;
+  }
+  .btn-primary {
+    color: #fff;
+    background: linear-gradient(135deg, var(--coral), var(--coral-soft));
+    box-shadow: 0 10px 22px rgba(255,107,91,.34);
+  }
+  .btn-primary:hover:not(:disabled) { box-shadow: 0 14px 28px rgba(255,107,91,.44); }
+  .btn-indigo {
+    color: #fff;
+    background: linear-gradient(135deg, var(--indigo), var(--indigo-soft));
+    box-shadow: 0 10px 22px rgba(79,70,229,.24);
+  }
+  .btn-ghost { color: var(--indigo-deep); background: #f2f3ff; border: 1px solid #e0e3ff; }
+  .btn-ghost:hover:not(:disabled) { background: #e8eaff; }
+  .btn-white { color: var(--indigo-deep); background: #fff; border: 1px solid var(--line); }
+  .btn-white:hover:not(:disabled) { background: #fafaff; }
+  .btn-block { width: 100%; }
+  .btn-lg { padding: 15px 22px; font-size: 16px; border-radius: 16px; }
+
+  /* ============ 今日任务卡 ============ */
+  .today-card { padding: 26px 28px 24px; position: relative; overflow: hidden; }
+  .today-card::before {
+    content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 5px;
+    background: linear-gradient(180deg, var(--coral), var(--gold));
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 18px; flex-wrap: wrap; }
+  .card-head h2 { margin: 0; font-size: 19px; color: var(--indigo-deep); }
+  .today-count { font-size: 12px; color: var(--coral); background: #fff1ee; padding: 6px 12px; border-radius: 99px; font-weight: 700; }
+  .task-card {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 22px 22px 18px;
+    background: linear-gradient(160deg, #ffffff, #fbfbff);
+    box-shadow: 0 8px 20px rgba(31,37,64,.05);
+  }
+  .task-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .badge { display: inline-flex; align-items: center; padding: 6px 11px; border-radius: 10px; font-size: 12px; font-weight: 700; }
+  .badge-date { background: #eef0ff; color: var(--indigo-deep); }
+  .badge-time { background: #fff4e8; color: #b45309; }
+  .badge-hours { background: #eafaf3; color: #047857; }
+  .task-title { margin: 0 0 16px; font-size: clamp(19px, 4.6vw, 25px); line-height: 1.45; color: var(--ink); font-weight: 750; }
+  .task-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .task-order { font-size: 12px; color: var(--muted); }
+  .ahead-hint { margin-top: 14px; font-size: 12px; color: #b45309; background: #fff8e6; border: 1px dashed #f4d28a; border-radius: 10px; padding: 8px 11px; }
+  /* 打卡动画：先划掉淡出 */
+  .task-card.is-done .task-title { text-decoration: line-through; text-decoration-thickness: 3px; text-decoration-color: var(--coral); opacity: .4; }
+  .task-card.is-done { opacity: .2; transform: scale(.97); }
+  .task-card { transition: opacity .42s ease, transform .42s ease; }
+  .card-enter { animation: slideIn .46s cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .fade-up { animation: fadeUp .5s ease both; }
+  .actions { display: flex; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+  .actions .btn-primary { flex: 1 1 200px; }
+  .tip-line { margin: 16px 4px 0; font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+  /* ============ 空状态 / 祝贺页 ============ */
+  .empty-card, .done-card { padding: 34px 30px; text-align: center; }
+  .empty-emoji, .done-emoji { font-size: 52px; margin-bottom: 12px; }
+  .done-title {
+    margin: 6px 0 10px;
+    font-size: clamp(26px, 6vw, 38px);
+    font-weight: 800;
+    background: linear-gradient(90deg, var(--indigo), var(--coral));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .done-sub { color: var(--muted); font-size: 14px; margin-bottom: 26px; line-height: 1.7; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 26px; text-align: left; }
+  .stat-box { background: #f7f8ff; border: 1px solid var(--line); border-radius: 16px; padding: 16px; }
+  .stat-label { font-size: 12px; color: var(--muted); margin-bottom: 7px; }
+  .stat-value { font-size: 23px; font-weight: 800; color: var(--indigo-deep); }
+  .stat-value.accent { color: var(--coral); }
+  .date-list-wrap { text-align: left; margin-bottom: 26px; }
+  .date-list-title { font-size: 15px; font-weight: 700; color: var(--indigo-deep); margin-bottom: 12px; }
+  .date-list { display: grid; gap: 8px; max-height: 260px; overflow-y: auto; padding-right: 4px; }
+  .date-row { display: flex; justify-content: space-between; align-items: center; background: #fafaff; border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 13px; }
+  .date-row .d-count { color: var(--coral); font-weight: 700; }
+  .done-actions { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+
+  /* ============ 导入弹窗 ============ */
+  .modal {
+    position: fixed; inset: 0; z-index: 50;
+    background: rgba(17,24,39,.5);
+    backdrop-filter: blur(6px);
+    display: flex; align-items: center; justify-content: center;
+    padding: 18px;
+  }
+  .modal-panel {
+    width: 100%; max-width: 660px; max-height: 88vh; overflow-y: auto;
+    background: #fff; border-radius: 24px; padding: 26px 28px 24px;
+    box-shadow: 0 30px 70px rgba(0,0,0,.25);
+    animation: fadeUp .3s ease both;
+  }
+  .modal-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 20px; }
+  .modal-head h3 { margin: 0; font-size: 20px; color: var(--indigo-deep); }
+  .modal-head p { margin: 6px 0 0; font-size: 12px; color: var(--muted); line-height: 1.6; }
+  .icon-btn { width: 34px; height: 34px; border-radius: 10px; background: #f2f3ff; color: var(--indigo-deep); font-size: 18px; flex: none; }
+  .form-section { margin-bottom: 20px; }
+  .form-label { display: block; font-size: 13px; font-weight: 700; color: var(--indigo-deep); margin-bottom: 8px; }
+  textarea {
+    width: 100%; min-height: 138px; resize: vertical;
+    border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+    font-size: 12px; line-height: 1.6; font-family: ui-monospace, Consolas, monospace;
+    color: var(--ink); background: #fbfbff; outline: none;
+  }
+  textarea:focus { border-color: var(--indigo-soft); box-shadow: 0 0 0 3px rgba(129,140,248,.16); }
+  input[type=file] { width: 100%; font-size: 12px; color: var(--muted); }
+  .preview-summary { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .preview-summary strong { color: var(--coral); }
+  .preview-list { display: grid; gap: 6px; max-height: 210px; overflow-y: auto; }
+  .preview-row { display: grid; grid-template-columns: 30px 92px 100px 1fr 48px; gap: 8px; align-items: center; font-size: 12px; background: #fafaff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; }
+  .pv-idx { color: var(--muted); }
+  .pv-date { color: var(--indigo-deep); font-weight: 700; white-space: nowrap; }
+  .pv-time { color: #b45309; white-space: nowrap; }
+  .pv-task { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pv-hours { color: #047857; text-align: right; font-weight: 700; }
+  .modal-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+  .modal-actions .btn { flex: 1 1 130px; }
+
+  /* ============ 提示条 ============ */
+  #toast {
+    position: fixed; left: 50%; bottom: 32px; transform: translate(-50%, 20px);
+    background: rgba(31,37,64,.94); color: #fff; padding: 12px 22px;
+    border-radius: 14px; font-size: 14px; z-index: 99;
+    opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+    box-shadow: 0 12px 30px rgba(0,0,0,.22);
+  }
+  #toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .footer { text-align: center; font-size: 11px; color: #9aa1b4; margin-top: 26px; }
+
+  /* ============ 响应式 ============ */
+  @media (max-width: 600px) {
+    .wrap { padding: 18px 12px 44px; }
+    .hero { padding: 24px 20px 22px; border-radius: 22px; }
+    .today-card, .empty-card, .done-card { padding: 22px 18px; }
+    .task-card { padding: 18px 16px 16px; }
+    .toolbar { margin-top: 18px; }
+    .modal-panel { padding: 22px 18px 20px; border-radius: 20px; }
+    .preview-row { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ========== 主视图 ============ -->
+  <section id="view-main">
+    <div class="hero">
+      <div class="hero-top">
+        <span class="hero-kicker">考研冲刺 · 八天计划</span>
+        <span class="today-date" id="today-date">—</span>
+      </div>
+      <div class="countdown-row">
+        <span class="countdown-num" id="countdown-num">—</span>
+        <span class="countdown-unit" id="countdown-unit">天</span>
+      </div>
+      <div class="countdown-label" id="countdown-label">正在加载计划…</div>
+      <div class="progress-head">
+        <span>总进度</span>
+        <span id="progress-text">已完成 0 / 共 0</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+    </div>
+
+    <div class="toolbar">
+      <div>
+        <div class="toolbar-title">🎯 一任务一打卡，稳步推进</div>
+        <div class="toolbar-sub">按顺序完成当前任务，打卡后自动切换下一项</div>
+      </div>
+      <button class="btn btn-indigo" id="btn-import" type="button">📥 导入任务</button>
+    </div>
+
+    <section class="card today-card">
+      <div class="card-head">
+        <h2>今日任务</h2>
+        <span class="today-count" id="today-count">今日已完成 0 项</span>
+      </div>
+      <div id="task-card-slot"></div>
+      <div class="actions">
+        <button class="btn btn-primary btn-lg" id="btn-checkin" type="button">✅ 完成打卡</button>
+        <button class="btn btn-white btn-lg" id="btn-undo" type="button">↩️ 撤销上一次打卡</button>
+      </div>
+    </section>
+    <p class="tip-line">💡 所有打卡记录保存在本机浏览器中，刷新页面不会丢失。若下一个任务属于别的日期，可提前打卡。</p>
+  </section>
+
+  <!-- ============ 空状态 ============ -->
+  <section id="view-empty" hidden>
+    <div class="card empty-card fade-up">
+      <div class="empty-emoji">📋</div>
+      <h2 class="done-title" style="font-size:26px">还没有任务</h2>
+      <p class="done-sub">请先导入你的金山文档任务规划，或恢复内置默认计划。</p>
+      <div class="done-actions">
+        <button class="btn btn-indigo btn-lg" id="btn-import-empty" type="button">📥 导入任务</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 全部完成祝贺页 ============ -->
+  <section id="view-done" hidden>
+    <div class="card done-card fade-up">
+      <div class="done-emoji">🎉</div>
+      <h2 class="done-title">恭喜完成全部任务！</h2>
+      <p class="done-sub">八天冲刺，每一天都没有白费。把这份坚持带进考场，你一定可以！</p>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="stat-label">完成任务总数</div><div class="stat-value accent" id="stat-total">0</div></div>
+        <div class="stat-box"><div class="stat-label">总打卡天数</div><div class="stat-value" id="stat-days">0</div></div>
+        <div class="stat-box"><div class="stat-label">总预计学习时长</div><div class="stat-value" id="stat-hours">0</div></div>
+        <div class="stat-box"><div class="stat-label">首次打卡日期</div><div class="stat-value" id="stat-first" style="font-size:17px">—</div></div>
+        <div class="stat-box"><div class="stat-label">最后打卡日期</div><div class="stat-value" id="stat-last" style="font-size:17px">—</div></div>
+        <div class="stat-box"><div class="stat-label">打卡跨度（天）</div><div class="stat-value" id="stat-span">0</div></div>
+      </div>
+      <div class="date-list-wrap">
+        <div class="date-list-title">📅 打卡日期清单</div>
+        <div class="date-list" id="date-list"></div>
+      </div>
+      <div class="done-actions">
+        <button class="btn btn-ghost btn-lg" id="btn-reset" type="button">🔄 重新开始（清空记录）</button>
+        <button class="btn btn-indigo btn-lg" id="btn-export-json" type="button">⬇️ 导出 JSON</button>
+        <button class="btn btn-indigo btn-lg" id="btn-export-csv" type="button">⬇️ 导出 CSV</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- ============ 导入面板 ============ -->
+<div class="modal" id="import-modal" hidden>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-label="导入任务">
+    <div class="modal-head">
+      <div>
+        <h3>📥 导入任务规划</h3>
+        <p>支持粘贴金山文档表格（按行、Tab 分隔）或上传 .csv / .txt / .json 文件。<br>识别列顺序：日期 / 时间段 / 任务 / 预计完成时间（表头会自动跳过）。</p>
+      </div>
+      <button class="icon-btn" id="btn-close-import" type="button" aria-label="关闭">✕</button>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label" for="paste-area">方式一：粘贴文本</label>
+      <textarea id="paste-area" placeholder="示例：&#10;日期	时间段	任务	预计完成时间&#10;12.11 周五	8:30-10:00	数学2014真题错题回顾	1.5h&#10;12.11 周五	10:00-11:30	408 2009真题错题回顾	1.5h"></textarea>
+      <button class="btn btn-ghost" id="btn-parse" type="button" style="margin-top:10px">🔍 解析并预览</button>
+    </div>
+
+    <div class="form-section">
+      <label class="form-label" for="file-input">方式二：上传文件（.csv / .txt / .json）</label>
+      <input type="file" id="file-input" accept=".csv,.txt,.json,.tsv">
+    </div>
+
+    <div class="form-section" id="import-preview" hidden></div>
+
+    <div class="done-actions" style="justify-content:flex-end">
+      <button class="btn btn-white" id="btn-restore" type="button">♻️ 恢复默认计划</button>
+      <button class="btn btn-indigo" id="btn-confirm-import" type="button">✅ 确认导入</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast" aria-live="polite"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* =========================================================
+   * 常量与默认数据
+   * =======================================================*/
+  var STORAGE_KEY = 'taskCheckin_v1';
+  var PLAN_YEAR = 2026;
+  var WEEK_CN = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
+
+  // 内置默认任务（来自 task-data.json，共 54 条）
+  var DEFAULT_TASKS = [
+    {date:'12.10 周四', time:'12:30-14:00', task:'数学2013真题错题回顾，线代优先', hours:1},
+    {date:'12.11 周五', time:'12:30-14:00', task:'肖八第6套选择题+订正', hours:2},
+    {date:'12.11 周五', time:'8:30-10:00', task:'数学2014真题错题回顾', hours:1.5},
+    {date:'12.11 周五', time:'10:00-11:30', task:'408 2009真题错题回顾', hours:1.5},
+    {date:'12.11 周五', time:'11:30-12:30', task:'肖八第5套错题订正', hours:1},
+    {date:'12.11 周五', time:'14:00-16:00', task:'肖八第7套选择题+订正', hours:2},
+    {date:'12.11 周五', time:'16:00-17:00', task:'英语小作文第2篇背诵', hours:1},
+    {date:'12.11 周五', time:'18:30-20:30', task:'肖八第8套选择题+订正', hours:2},
+    {date:'12.11 周五', time:'20:30-22:30', task:'英语大作文第6篇背诵（含功能句15min）', hours:2},
+    {date:'12.12 周六', time:'12:30-14:00', task:'英语小作文第1篇背诵（含功能句默写10min）', hours:1},
+    {date:'12.12 周六', time:'8:30-10:00', task:'数学2015真题错题回顾', hours:1.5},
+    {date:'12.12 周六', time:'10:00-11:30', task:'408 2010真题错题回顾', hours:1.5},
+    {date:'12.12 周六', time:'11:30-12:30', task:'肖四第1套选择题上半', hours:1},
+    {date:'12.12 周六', time:'14:00-15:00', task:'肖四第1套选择题下半+订正', hours:1},
+    {date:'12.12 周六', time:'15:00-17:00', task:'英语小作文第3、4篇背诵', hours:2},
+    {date:'12.12 周六', time:'18:30-22:30', task:'肖四第1套大题背诵：框架+关键词', hours:4},
+    {date:'12.13 周日', time:'8:30-10:00', task:'数学2016真题错题回顾', hours:1.5},
+    {date:'12.13 周日', time:'10:00-11:30', task:'408 2011真题错题回顾', hours:1.5},
+    {date:'12.13 周日', time:'11:30-12:30', task:'肖四第2套选择题上半', hours:1},
+    {date:'12.13 周日', time:'14:00-15:00', task:'肖四第2套选择题下半+订正', hours:1},
+    {date:'12.13 周日', time:'15:00-17:00', task:'英语大作文第7篇背诵（含功能句15min）', hours:2},
+    {date:'12.13 周日', time:'18:30-22:30', task:'肖四第2套大题背诵：框架+关键词', hours:4},
+    {date:'12.14 周一', time:'8:30-10:00', task:'数学2017真题错题回顾', hours:1.5},
+    {date:'12.14 周一', time:'10:00-11:30', task:'408 2012真题错题回顾', hours:1.5},
+    {date:'12.14 周一', time:'11:30-12:30', task:'肖四第3套选择题上半', hours:1},
+    {date:'12.14 周一', time:'14:00-15:00', task:'肖四第3套选择题下半+订正', hours:1},
+    {date:'12.14 周一', time:'15:00-17:00', task:'英语小作文第5、6篇背诵', hours:2},
+    {date:'12.14 周一', time:'18:30-22:30', task:'肖四第3套大题背诵：框架+关键词', hours:4},
+    {date:'12.15 周二', time:'8:30-10:00', task:'数学2018真题错题回顾', hours:1.5},
+    {date:'12.15 周二', time:'10:00-11:30', task:'408 2013真题错题回顾', hours:1.5},
+    {date:'12.15 周二', time:'11:30-12:30', task:'肖四第4套选择题上半', hours:1},
+    {date:'12.15 周二', time:'14:00-15:00', task:'肖四第4套选择题下半+订正', hours:1},
+    {date:'12.15 周二', time:'15:00-17:00', task:'英语大作文第8篇背诵（含功能句15min）', hours:2},
+    {date:'12.15 周二', time:'18:30-22:30', task:'肖四第4套大题背诵：框架+关键词', hours:4},
+    {date:'12.16 周三', time:'8:30-11:30', task:'数学整套模拟，严格按考试时间', hours:3},
+    {date:'12.16 周三', time:'11:30-12:30', task:'数学对答案、标记错因，不展开订正', hours:1},
+    {date:'12.16 周三', time:'14:00-17:00', task:'408整套模拟，严格按考试时间', hours:3},
+    {date:'12.16 周三', time:'18:30-21:30', task:'英语整套模拟，严格按考试时间', hours:3},
+    {date:'12.16 周三', time:'21:30-22:30', task:'英语小作文第7篇背诵', hours:1},
+    {date:'12.17 周四', time:'8:30-11:30', task:'数学模拟卷订正', hours:3},
+    {date:'12.17 周四', time:'11:30-12:30', task:'线代错题二次回顾', hours:1},
+    {date:'12.17 周四', time:'14:00-17:00', task:'408模拟卷订正', hours:3},
+    {date:'12.17 周四', time:'18:30-21:30', task:'英语模拟卷订正', hours:3},
+    {date:'12.17 周四', time:'21:30-22:30', task:'英语小作文第8篇背诵', hours:1},
+    {date:'12.18 周五', time:'8:30-10:30', task:'英语大作文第9篇背诵', hours:2},
+    {date:'12.18 周五', time:'10:30-11:30', task:'英语小作文第9篇背诵', hours:1},
+    {date:'12.18 周五', time:'11:30-12:30', task:'数学2026真题错题回顾，线代重点', hours:1},
+    {date:'12.18 周五', time:'14:00-16:00', task:'英语大作文第10篇背诵', hours:2},
+    {date:'12.18 周五', time:'16:00-17:00', task:'英语小作文第10篇背诵', hours:1},
+    {date:'12.18 周五', time:'18:30-19:30', task:'408 2026真题错题回顾', hours:1},
+    {date:'12.18 周五', time:'19:30-20:30', task:'政治大题框架+选择题错题速览', hours:1},
+    {date:'12.18 周五', time:'20:30-21:30', task:'两篇真题作文：列提纲+写1篇', hours:1},
+    {date:'12.18 周五', time:'21:30-22:00', task:'英语功能句默写', hours:0.5},
+    {date:'12.18 周五', time:'22:00-22:30', task:'考场物品整理+放松+早睡', hours:0.5}
+  ];
+
+  /* =========================================================
+   * 状态：localStorage 持久化
+   * checkins 按打卡先后顺序保存 {taskIndex, timestamp}，便于撤销
+   * =======================================================*/
+  var state = loadState();
+  var pendingTasks = [];   // 导入预览中的待确认任务
+  var isAnimating = false; // 打卡动画进行中，防止重复点击
+
+  function $(id) { return document.getElementById(id); }
+  function clone(obj) { return JSON.parse(JSON.stringify(obj)); }
+
+  function loadState() {
+    try {
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.tasks) && Array.isArray(parsed.checkins)) {
+          return parsed;
+        }
+      }
+    } catch (e) { /* 数据损坏时回退到默认计划 */ }
+    return { tasks: clone(DEFAULT_TASKS), checkins: [] };
+  }
+
+  function saveState() {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (e) {
+      showToast('⚠️ 本地存储不可用，本次记录可能无法保存');
+    }
+  }
+
+  /* =========================================================
+   * 通用工具函数
+   * =======================================================*/
+  /** HTML 转义，防止导入内容破坏页面结构 */
+  function esc(value) {
+    var map = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(value == null ? '' : value).replace(/[&<>"']/g, function (c) { return map[c]; });
+  }
+
+  /** 解析形如 "12.18 周五" 的日期，支持跨月/跨年（年份由 PLAN_YEAR 指定） */
+  function parsePlanDate(str) {
+    var m = String(str || '').match(/(\d{1,2})\s*[.\-\/]\s*(\d{1,2})/);
+    if (!m) return null;
+    var month = parseInt(m[1], 10);
+    var day = parseInt(m[2], 10);
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    return {
+      year: PLAN_YEAR,
+      month: month,
+      day: day,
+      key: month + '.' + day,
+      dateObj: new Date(PLAN_YEAR, month - 1, day)
+    };
+  }
+
+  /** 获取今天的日期信息 */
+  function todayInfo() {
+    var now = new Date();
+    var y = now.getFullYear(), mo = now.getMonth() + 1, d = now.getDate();
+    return {
+      start: new Date(now.getFullYear(), now.getMonth(), now.getDate()),
+      key: mo + '.' + d,
+      full: y + '年' + mo + '月' + d + '日 ' + WEEK_CN[now.getDay()]
+    };
+  }
+
+  /** 时间戳 -> YYYY-MM-DD（本地时区） */
+  function dateKeyFromTs(ts) {
+    var d = new Date(ts);
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+  }
+
+  /** 取当天零点时间戳，用于跨度计算 */
+  function midnightTs(ts) {
+    var d = new Date(ts);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
+  }
+
+  /** 已完成任务的索引集合 */
+  function getCompletedSet() {
+    var set = {};
+    state.checkins.forEach(function (c) {
+      if (c && typeof c.taskIndex === 'number') set[c.taskIndex] = true;
+    });
+    return set;
+  }
+
+  /** 按顺序取第一个未完成任务索引，全部完成时返回 -1 */
+  function findNextIncomplete() {
+    var done = getCompletedSet();
+    for (var i = 0; i < state.tasks.length; i++) {
+      if (!done[i]) return i;
+    }
+    return -1;
+  }
+
+  function formatHours(h) {
+    var n = Number(h) || 0;
+    return String(Math.round(n * 100) / 100);
+  }
+
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  /* =========================================================
+   * 渲染层
+   * =======================================================*/
+  function showView(id) {
+    ['view-main', 'view-empty', 'view-done'].forEach(function (v) {
+      $(v).hidden = (v !== id);
+    });
+  }
+
+  function render() {
+    var total = state.tasks.length;
+    var doneSet = getCompletedSet();
+    var doneCount = 0;
+    state.tasks.forEach(function (_, i) { if (doneSet[i]) doneCount++; });
+
+    renderHeader(doneCount, total);
+    if (total === 0) {
+      showView('view-empty');
+      return;
+    }
+    if (doneCount >= total) {
+      showView('view-done');
+      renderCelebration();
+      return;
+    }
+    showView('view-main');
+    renderTaskCard();
+    renderTodayCount();
+  }
+
+  /** 顶部倒计时、日期与总进度 */
+  function renderHeader(doneCount, total) {
+    $('today-date').textContent = todayInfo().full;
+    $('progress-text').textContent = '已完成 ' + doneCount + ' / 共 ' + total;
+    $('progress-fill').style.width = (total > 0 ? (doneCount / total * 100) : 0) + '%';
+
+    var endObj = null;
+    if (state.tasks.length > 0) {
+      var pd = parsePlanDate(state.tasks[state.tasks.length - 1].date);
+      if (pd) endObj = pd.dateObj;
+    }
+    var numEl = $('countdown-num');
+    if (!endObj) {
+      numEl.textContent = '—';
+      numEl.classList.add('small');
+      $('countdown-label').textContent = '导入任务后显示倒计时';
+      return;
+    }
+    var diff = Math.round((endObj.getTime() - todayInfo().start.getTime()) / 86400000);
+    if (diff < 0) {
+      numEl.textContent = '已结束';
+      numEl.classList.add('small');
+      $('countdown-label').textContent = '计划已结束 · 感谢这段时间的坚持';
+    } else {
+      numEl.classList.remove('small');
+      numEl.textContent = String(diff);
+      $('countdown-label').textContent = (diff === 0)
+        ? '今天是计划的最后一天，全力以赴！'
+        : '距离计划结束还有 ' + diff + ' 天';
+    }
+  }
+
+  /** 渲染当前需要完成的唯一任务卡 */
+  function renderTaskCard() {
+    var idx = findNextIncomplete();
+    var slot = $('task-card-slot');
+    if (idx < 0) { slot.innerHTML = ''; return; }
+    var t = state.tasks[idx];
+    var pd = parsePlanDate(t.date);
+    var isAhead = pd && pd.key !== todayInfo().key;
+    var html = '<div class="task-card card-enter" id="task-card">' +
+      '<div class="task-meta">' +
+        '<span class="badge badge-date">📅 ' + esc(t.date || '未指定日期') + '</span>' +
+        '<span class="badge badge-time">⏰ ' + esc(t.time || '时间段待定') + '</span>' +
+      '</div>' +
+      '<h2 class="task-title">' + esc(t.task) + '</h2>' +
+      '<div class="task-foot">' +
+        '<span class="badge badge-hours">⏳ 预计 ' + formatHours(t.hours) + ' 小时</span>' +
+        '<span class="task-order">第 ' + (idx + 1) + ' / ' + state.tasks.length + ' 项</span>' +
+      '</div>' +
+      (isAhead ? '<div class="ahead-hint">📌 该任务属于 ' + esc(t.date) + '，可以提前打卡</div>' : '') +
+      '</div>';
+    slot.innerHTML = html;
+    $('btn-checkin').disabled = false;
+  }
+
+  /** 今日已完成数量（按任务原始日期匹配今天） */
+  function renderTodayCount() {
+    var key = todayInfo().key;
+    var done = getCompletedSet();
+    var n = 0;
+    state.tasks.forEach(function (t, i) {
+      if (done[i]) {
+        var pd = parsePlanDate(t.date);
+        if (pd && pd.key === key) n++;
+      }
+    });
+    $('today-count').textContent = '今日已完成 ' + n + ' 项';
+  }
+
+  /** 全部完成后的祝贺页统计 */
+  function renderCelebration() {
+    var done = getCompletedSet();
+    var records = state.checkins
+      .filter(function (c) { return c && done[c.taskIndex] && state.tasks[c.taskIndex]; })
+      .map(function (c) { return { task: state.tasks[c.taskIndex], ts: c.timestamp }; });
+
+    var totalHours = 0;
+    var byDate = {};
+    records.forEach(function (r) {
+      totalHours += Number(r.task.hours) || 0;
+      var key = dateKeyFromTs(r.ts);
+      byDate[key] = (byDate[key] || 0) + 1;
+    });
+
+    var times = records.map(function (r) { return r.ts; }).sort(function (a, b) { return a - b; });
+    $('stat-total').textContent = String(records.length);
+    $('stat-days').textContent = String(Object.keys(byDate).length);
+    $('stat-hours').textContent = formatHours(totalHours) + ' h';
+    $('stat-first').textContent = times.length ? dateKeyFromTs(times[0]) : '—';
+    $('stat-last').textContent = times.length ? dateKeyFromTs(times[times.length - 1]) : '—';
+    $('stat-span').textContent = times.length
+      ? String(Math.round((midnightTs(times[times.length - 1]) - midnightTs(times[0])) / 86400000) + 1)
+      : '0';
+
+    var keys = Object.keys(byDate).sort();
+    var html = '';
+    keys.forEach(function (k) {
+      var parts = k.split('-');
+      var m = parseInt(parts[1], 10), d = parseInt(parts[2], 10);
+      var week = WEEK_CN[new Date(parseInt(parts[0], 10), m - 1, d).getDay()];
+      html += '<div class="date-row"><span>' + m + '月' + d + '日 ' + week + '</span>' +
+              '<span class="d-count">完成 ' + byDate[k] + ' 项</span></div>';
+    });
+    $('date-list').innerHTML = html || '<div class="date-row"><span>暂无打卡日期</span></div>';
+  }
+
+  /* =========================================================
+   * 核心交互：打卡 / 撤销 / 重置
+   * =======================================================*/
+  function checkIn() {
+    if (isAnimating) return;
+    var idx = findNextIncomplete();
+    if (idx < 0) return;
+    isAnimating = true;
+    $('btn-checkin').disabled = true;
+
+    // 当前任务划掉淡出，随后写入记录并滑入下一张卡
+    var card = $('task-card');
+    if (card) card.classList.add('is-done');
+    setTimeout(function () {
+      state.checkins.push({ taskIndex: idx, timestamp: Date.now() });
+      saveState();
+      isAnimating = false;
+      render();
+      showToast('✅ 打卡成功，继续下一项！');
+    }, 430);
+  }
+
+  function undo() {
+    if (isAnimating) return;
+    if (!state.checkins.length) { showToast('还没有可撤销的打卡'); return; }
+    state.checkins.pop();
+    saveState();
+    render();
+    showToast('↩️ 已撤销上一次打卡');
+  }
+
+  function resetAll() {
+    if (!window.confirm('确认重新开始？将清空所有打卡记录，任务列表保留。')) return;
+    state.checkins = [];
+    saveState();
+    render();
+    showToast('🔄 已重新开始');
+  }
+
+  /* =========================================================
+   * 导入解析：TSV / CSV / JSON
+   * =======================================================*/
+  /** 判断是否为表头行 */
+  function isHeaderLine(line) {
+    var t = String(line).trim();
+    if (!t) return true;
+    if (/日期/.test(t) && /时间段|任务|完成|时长/.test(t)) return true;
+    if (/时间段/.test(t) && /任务|完成|时长/.test(t)) return true;
+    if (/^\s*date[\s,;\t]/i.test(t)) return true;
+    return false;
+  }
+
+  /** 解析一行 CSV（兼容引号包裹字段） */
+  function parseCsvLine(line) {
+    var out = [], cur = '', inQuote = false;
+    for (var i = 0; i < line.length; i++) {
+      var c = line.charAt(i);
+      if (c === '"') {
+        if (inQuote && line.charAt(i + 1) === '"') { cur += '"'; i++; }
+        else inQuote = !inQuote;
+      } else if (c === ',' && !inQuote) {
+        out.push(cur.trim()); cur = '';
+      } else {
+        cur += c;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  /** 把 "1.5h" / "2小时" 等转为数字，无法识别记 0 */
+  function parseHours(value) {
+    if (value == null) return 0;
+    var n = parseFloat(String(value).replace(/[hH时\s]/g, ''));
+    return (isFinite(n) && n > 0) ? n : 0;
+  }
+
+  /** 从对象里按多个候选键取值 */
+  function pick(obj, keys, fallback) {
+    for (var i = 0; i < keys.length; i++) {
+      var v = obj[keys[i]];
+      if (v !== undefined && v !== null && String(v).trim() !== '') return v;
+    }
+    return fallback;
+  }
+
+  /** 解析金山文档粘贴的 TSV / CSV 文本 */
+  function parseTaskText(raw) {
+    var lines = String(raw || '').split(/\r?\n/);
+    var tasks = [];
+    lines.forEach(function (rawLine) {
+      var line = String(rawLine).replace(/^\uFEFF/, '').trim();
+      if (!line || isHeaderLine(line)) return;
+      var cols;
+      if (line.indexOf('\t') !== -1) cols = line.split('\t');
+      else if (line.indexOf(',') !== -1) cols = parseCsvLine(line);
+      else cols = [line];
+      if (cols.length < 2) return; // 至少要有日期+任务相关列
+      var date = String(cols[0] || '').trim();
+      var time = String(cols[1] || '').trim();
+      var taskName = String(cols[2] !== undefined ? cols[2] : '').trim();
+      var hours = parseHours(cols[3]);
+      // 兼容只有 3 列（缺少预计时长）的情况；任务名为空则跳过该行
+      if (!taskName) return;
+      tasks.push({ date: date, time: time, task: taskName, hours: hours });
+    });
+    return tasks;
+  }
+
+  /** 解析 JSON 内容（数组或 {tasks:[...]}） */
+  function parseJsonTasks(text) {
+    var data = JSON.parse(String(text).replace(/^\uFEFF/, ''));
+    var arr = Array.isArray(data) ? data : (data && Array.isArray(data.tasks) ? data.tasks : []);
+    var tasks = [];
+    arr.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var name = String(pick(item, ['task', '任务', 'name'], '')).trim();
+      if (!name) return;
+      tasks.push({
+        date: String(pick(item, ['date', '日期'], '')).trim(),
+        time: String(pick(item, ['time', '时间段', '时段'], '')).trim(),
+        task: name,
+        hours: parseHours(pick(item, ['hours', '预计完成时间', '预计时长', 'hoursEstimated'], 0))
+      });
+    });
+    return tasks;
+  }
+
+  function looksLikeJson(text) { return /^\s*[\[{]/.test(String(text)); }
+
+  /** 显示解析预览 */
+  function showPreview(tasks) {
+    if (!tasks || !tasks.length) {
+      showToast('未解析出有效任务，请检查内容格式');
+      return;
+    }
+    pendingTasks = tasks;
+    var n = Math.min(5, tasks.length);
+    var html = '<p class="preview-summary">共解析出 <strong>' + tasks.length + '</strong> 条任务，预览前 ' + n + ' 条：</p><div class="preview-list">';
+    tasks.slice(0, 5).forEach(function (t, i) {
+      html += '<div class="preview-row">' +
+        '<span class="pv-idx">' + (i + 1) + '</span>' +
+        '<span class="pv-date">' + esc(t.date) + '</span>' +
+        '<span class="pv-time">' + esc(t.time) + '</span>' +
+        '<span class="pv-task">' + esc(t.task) + '</span>' +
+        '<span class="pv-hours">' + formatHours(t.hours) + 'h</span>' +
+        '</div>';
+    });
+    html += '</div>';
+    $('import-preview').innerHTML = html;
+    $('import-preview').hidden = false;
+    showToast('已解析 ' + tasks.length + ' 条任务，请确认导入');
+  }
+
+  function openImport() {
+    $('import-modal').hidden = false;
+    $('import-preview').hidden = true;
+    $('import-preview').innerHTML = '';
+    $('paste-area').value = '';
+    $('file-input').value = '';
+    pendingTasks = [];
+    $('paste-area').focus();
+  }
+
+  function closeImport() { $('import-modal').hidden = true; }
+
+  function parseAndPreview() {
+    var text = $('paste-area').value;
+    if (!text || !text.trim()) { showToast('请先粘贴任务文本'); return; }
+    try {
+      showPreview(looksLikeJson(text) ? parseJsonTasks(text) : parseTaskText(text));
+    } catch (e) {
+      showToast('解析失败：' + e.message);
+    }
+  }
+
+  function handleFile(file) {
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function (e) {
+      var text = String(e.target.result || '');
+      try {
+        var isJson = /\.json$/i.test(file.name) || looksLikeJson(text);
+        showPreview(isJson ? parseJsonTasks(text) : parseTaskText(text));
+      } catch (err) {
+        showToast('文件解析失败：' + err.message);
+      }
+    };
+    reader.onerror = function () { showToast('文件读取失败，请重试'); };
+    reader.readAsText(file, 'UTF-8');
+  }
+
+  function confirmImport() {
+    if (!pendingTasks.length) { showToast('请先解析出任务再确认导入'); return; }
+    if (!window.confirm('确认用这 ' + pendingTasks.length + ' 条任务替换当前计划？打卡记录将被清空。')) return;
+    state.tasks = pendingTasks;
+    state.checkins = [];
+    saveState();
+    closeImport();
+    render();
+    showToast('🎉 导入成功，计划已更新');
+  }
+
+  function restoreDefault() {
+    if (!window.confirm('确认恢复内置的默认计划？当前任务与打卡记录将被替换。')) return;
+    state.tasks = clone(DEFAULT_TASKS);
+    state.checkins = [];
+    saveState();
+    closeImport();
+    render();
+    showToast('♻️ 已恢复默认计划');
+  }
+
+  /* =========================================================
+   * 导出打卡记录
+   * =======================================================*/
+  function exportRecords() {
+    var done = getCompletedSet();
+    return state.checkins
+      .filter(function (c) { return c && done[c.taskIndex] && state.tasks[c.taskIndex]; })
+      .map(function (c) {
+        var t = state.tasks[c.taskIndex];
+        return {
+          date: t.date, time: t.time, task: t.task, hours: Number(t.hours) || 0,
+          checkedAt: new Date(c.timestamp).toLocaleString('zh-CN'),
+          checkedDate: dateKeyFromTs(c.timestamp)
+        };
+      });
+  }
+
+  function csvCell(value) {
+    var s = String(value == null ? '' : value);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+
+  function downloadFile(filename, content, mime, withBom) {
+    var parts = [(withBom ? '\uFEFF' : '') + content];
+    var blob = new Blob(parts, { type: mime + ';charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+  }
+
+  function exportData(type) {
+    var rows = exportRecords();
+    if (!rows.length) { showToast('暂无打卡记录可导出'); return; }
+    var stamp = dateKeyFromTs(Date.now());
+    if (type === 'json') {
+      downloadFile('打卡记录_' + stamp + '.json', JSON.stringify(rows, null, 2), 'application/json', false);
+    } else {
+      var head = ['日期', '时间段', '任务', '预计时长(h)', '打卡时间', '打卡日期'];
+      var lines = [head.map(csvCell).join(',')];
+      rows.forEach(function (r) {
+        lines.push([r.date, r.time, r.task, r.hours, r.checkedAt, r.checkedDate].map(csvCell).join(','));
+      });
+      downloadFile('打卡记录_' + stamp + '.csv', lines.join('\r\n'), 'text/csv', true);
+    }
+    showToast('⬇️ 打卡记录已导出');
+  }
+
+  /* =========================================================
+   * 事件绑定与启动
+   * =======================================================*/
+  function bindEvents() {
+    $('btn-checkin').addEventListener('click', checkIn);
+    $('btn-undo').addEventListener('click', undo);
+    $('btn-import').addEventListener('click', openImport);
+    $('btn-import-empty').addEventListener('click', openImport);
+    $('btn-close-import').addEventListener('click', closeImport);
+    $('btn-parse').addEventListener('click', parseAndPreview);
+    $('btn-confirm-import').addEventListener('click', confirmImport);
+    $('btn-restore').addEventListener('click', restoreDefault);
+    $('file-input').addEventListener('change', function (e) {
+      handleFile(e.target.files && e.target.files[0]);
+      e.target.value = '';
+    });
+    $('import-modal').addEventListener('click', function (e) {
+      if (e.target === this) closeImport();
+    });
+    $('btn-reset').addEventListener('click', resetAll);
+    $('btn-export-json').addEventListener('click', function () { exportData('json'); });
+    $('btn-export-csv').addEventListener('click', function () { exportData('csv'); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !$('import-modal').hidden) closeImport();
+    });
+  }
+
+  bindEvents();
+  render();
+})();
+</script>
+
+</body>
+</html>
